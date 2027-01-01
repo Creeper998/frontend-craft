@@ -14,6 +14,14 @@ npx skills add Creeper998/frontend-craft
 
 支持 Cursor、Claude Code 和 Codex，需要 Node.js 22.20 或更高版本。
 
+由 Agent 以非交互方式运行时，默认命令可能只为检测到的 Agent 安装到 `.agents/skills/frontend-craft`。如需在当前项目中同时为这三个 Agent 安装，请运行：
+
+```bash
+npx -y skills add Creeper998/frontend-craft -a claude-code cursor codex -p -y
+```
+
+该命令会把技能安装到 `.agents/skills/frontend-craft` 供 Cursor 和 Codex 使用，并链接到 `.claude/skills/frontend-craft` 供 Claude Code 使用。
+
 体检脚本需要本机装有 Chrome 或 Chromium。脚本没有 npm 依赖，只使用 Node 内置模块。
 
 ## 它做什么
@@ -43,11 +51,17 @@ npx skills add Creeper998/frontend-craft
 
 模型倾向于做加法：每个区块都配上眉标、标题、副标题、卡片标签、一段说明和脚注。frontend-craft 要求在排版之前先定信息预算。
 
-对展示页、产品页和落地页：
+展示页、产品页和落地页的设计目标：
 
 - 一屏一个焦点，首屏只有一个主动作。
 - 首屏大约 40 到 100 字，独立文字块不超过 8 到 10 个。
 - 首屏至少保留 45% 的干净留白，下一个板块留在折叠线以下。
+
+体检脚本使用更宽松的告警阈值，仅在 `--profile showcase` 时启用：
+
+- 宽度 ≥ 900px 时，首屏字数 > 160 或文字块 > 14 会告警；宽度 < 900px 时，首屏字数 > 140 或文字块 > 12 会告警。
+- 干净留白 < 38% 会告警；宽度 ≥ 900px 且首屏出现多个板块时也会告警。
+- 没有告警不代表达到了设计目标，仍需按上述设计目标检查页面。
 
 高密度工作台可以承载更多结构化数据，但同样不堆长段说明文字，同屏视觉群控制在 4 个左右，上下浮动 1 个。
 

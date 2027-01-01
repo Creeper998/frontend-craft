@@ -14,6 +14,14 @@ npx skills add Creeper998/frontend-craft
 
 Works with Cursor, Claude Code, and Codex. Requires Node.js 22.20 or newer.
 
+When run non-interactively by an agent, the default command may install only for the detected agent, into `.agents/skills/frontend-craft`. To install for all three agents in the current project, run:
+
+```bash
+npx -y skills add Creeper998/frontend-craft -a claude-code cursor codex -p -y
+```
+
+This installs the skill to `.agents/skills/frontend-craft` for Cursor and Codex and links it into `.claude/skills/frontend-craft` for Claude Code.
+
 The audit script needs a local Chrome or Chromium. It has no npm dependencies and only imports Node built-in modules.
 
 ## What it does
@@ -43,11 +51,17 @@ Inheritance follows four scope levels:
 
 Models tend to add: an eyebrow label, a title, a subtitle, card tags, a paragraph of explanation, and a footnote for every section. frontend-craft asks for an information budget before layout.
 
-For showcase, product, and landing pages:
+Design targets for showcase, product, and landing pages:
 
 - One focus per screen, and one primary action on the first screen.
 - About 40 to 100 characters on the first screen, and no more than 8 to 10 separate text blocks.
 - At least 45% clean whitespace on the first screen, and the next section stays below the fold.
+
+The audit script uses looser warning thresholds, which apply only with `--profile showcase`:
+
+- At widths of 900px or more, it warns when the first screen has more than 160 characters or more than 14 text blocks. Below 900px, it warns above 140 characters or 12 text blocks.
+- It warns when clean whitespace is below 38%, or when more than one section appears on the first screen at widths of 900px or more.
+- No warning does not mean the page meets the design targets. Keep reviewing the page against those targets.
 
 Dense workspaces may carry more structured data, but still avoid long explanatory prose, and keep the number of visual groups on one screen around 4, give or take 1.
 

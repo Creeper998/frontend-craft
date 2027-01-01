@@ -32,19 +32,23 @@ node <本skill目录>/scripts/visual-audit.mjs \
 
 ### 脚本硬指标判读阈值（出现异常优先处理，不凭感觉放过）
 
+除跨页对比外，下表指标位于 `report.json` 的 `pages[].viewports[宽度].metrics`，其中 `宽度` 为锚点截图宽度（如 `1440`）。跨页对比位于顶层的 `crossRouteComparison[宽度]`。
+
 | 指标 | 健康信号 | 需要排查的异常信号 |
 | --- | --- | --- |
-| `foldTextChars` / `foldTextBlocks`（`--profile showcase`） | 展示页首屏控制在 `≤ 120` 字且 `≤ 12` 独立文字块（越克制越轻松） | `> 160` 字或 `> 14` 块说明把展示页写成了文字说明书，人眼第一眼立刻感到疲劳 |
-| `foldQuietPct` / `foldSections`（`--profile showcase`） | 桌面首屏静默留白占比 `≥ 40%`，且仅呈现 1 个完整主题板块（不把下一屏挤进首屏） | 留白不足或第 2 板块切入首屏，画面窒息无呼吸节奏 |
+| `foldTextChars` / `foldTextBlocks`（`--profile showcase`） | **设计目标**：展示页首屏约 40–100 字，独立文字块不超过 8–10 个 | **脚本告警**：宽度 ≥ 900px 时 `foldTextChars > 160` 或 `foldTextBlocks > 14`；宽度 < 900px 时 `foldTextChars > 140` 或 `foldTextBlocks > 12` |
+| `foldQuietPct` / `foldSections`（`--profile showcase`） | **设计目标**：首屏静默留白 `≥ 45%`，且仅呈现 1 个完整主题板块（不把下一屏挤进首屏） | **脚本告警**：`foldQuietPct < 38`；或宽度 ≥ 900px 且 `foldSections > 1` |
 | `hOverflow` | `0` | `> 0` 说明出现横向溢出撑破视口 |
-| `overlapsFold` | `0` | `> 0` 说明文字间叠字，或图片/浮层压盖了文本或可点击按钮 |
-| `clippedTextFold` | `0` | `> 0` 说明文本被意外裁切或被 `text-overflow: ellipsis` 截断；**凡截断数字、金额、括号、KPI 副统计或文件名尾缀的均属硬缺陷** |
-| `smallTouchTargetsFold`（移动端宽度） | `< 24px` 硬伤为 `0`（推荐主操作 ≥ 44×44px） | 存在小于 24×24px 的可点击控件，违反 WCAG 2.2 / 现代移动端热区基线 |
+| `overlapsFoldCount` | `0` | `> 0` 说明文字间叠字，或图片/浮层压盖了文本或可点击按钮 |
+| `clippedTextFoldCount` | `0` | `> 0` 说明文本被意外裁切或被 `text-overflow: ellipsis` 截断；**凡截断数字、金额、括号、KPI 副统计或文件名尾缀的均属硬缺陷** |
+| `smallTouchTargetsFoldCount`（移动端宽度） | `< 24px` 硬伤为 `0`（推荐主操作 ≥ 44×44px） | 存在小于 24×24px 的可点击控件，违反 WCAG 2.2 / 现代移动端热区基线 |
 | `distinctFontSizesAll` / `fragmentedSizePairs` | 全页字号集中在 5–8 档等比阶梯，`fragmentedSizePairs` 为空 | 出现 12+ 种字号或大量相差 ≤ 1.5px 的碎片字号，说明未复用语义字阶 |
-| `apcaLowContrastFold` | `0`（正文 Lc ≥ 60，大字 ≥ 45） | 存在低极性对比度文本，暗底或亮底阅读吃力 |
-| `colorSchemeBleedFold` | `0` | 亮色/暗色容器内的原生表单控件（复选框、下拉框、输入框）未显式锁 `color-scheme`，在暗色/亮色系统宿主下会穿透变黑块或白块（可传 `--color-scheme dark` 复现验证） |
-| `crossRouteComparison`（多页模式） | 同族页面 `railLeftDrift <= 4px`，`railWidthDrift <= 8px`，字体家族一致 | 中轴偏移或字阶分叉，说明新页未吃上同族空间骨架 |
-| `brokenImages` / `blockingDialogs` / `consoleErrors` | 全为 `0` | 裂图、首屏无关弹窗抢屏或运行时报错 |
+| `apcaLowContrastFoldCount` | `0`（正文 Lc ≥ 60，大字 ≥ 45） | 存在低极性对比度文本，暗底或亮底阅读吃力 |
+| `colorSchemeBleedFoldCount` | `0` | 亮色/暗色容器内的原生表单控件（复选框、下拉框、输入框）未显式锁 `color-scheme`，在暗色/亮色系统宿主下会穿透变黑块或白块（可传 `--color-scheme dark` 复现验证） |
+| `crossRouteComparison[宽度]`（多页模式） | 同族页面 `railLeftDriftPx <= 4`，`railWidthDriftPx <= 8`，字体家族一致 | 中轴偏移或字阶分叉，说明新页未吃上同族空间骨架 |
+| `brokenImagesCount` / `blockingDialogs` / `consoleErrorsCount` | 计数为 `0`，`blockingDialogs` 为空数组 | 裂图、首屏无关弹窗抢屏或运行时报错 |
+
+首屏文字量和留白的脚本告警阈值比设计目标宽松。介于两组数值之间时，脚本不会告警，但仍未达到设计目标，需要结合截图继续删减和调整。
 
 ## 2. 三尺度看图自审（模拟真实人眼解码过程）
 
